@@ -27,7 +27,17 @@ public class UserResource {
 
     @GetMapping("users/{id}")
     public User retrieveUserById(@PathVariable int id) {
-        return service.findOne(id);
+        User user = service.findOne(id);
+
+        /*
+            As we changed the way findOne function return values, we must be certain about the type of value returned,
+            so we check if it is null so we could throw a controlled exception.
+        */
+        if (user == null)
+        {
+            throw new UserNotFoundException("id: " + id);
+        }
+        return user;
     }
 
     @PostMapping("users")
