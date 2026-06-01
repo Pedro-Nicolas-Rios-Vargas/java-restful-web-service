@@ -1,5 +1,6 @@
 package com.in28minutes.rest.webservices.restful_web_services.user;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -36,8 +37,20 @@ public class UserResource {
         return user;
     }
 
+    /*
+        To implement a embedded functionality in Spring Boot, we must add the dependency:
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		This dependency activates de functionality where Spring at the momento to detect a parameter, return data or any
+		other data type marked with @Valid annotation, will execute the validations defined inside the object/type
+		attributes.
+    */
     @PostMapping("users")
-    public ResponseEntity<User> createUser(@RequestBody User user) {
+    public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
         User saved = service.save(user);
 
         /*
