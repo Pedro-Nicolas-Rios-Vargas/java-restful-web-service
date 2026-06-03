@@ -28,7 +28,6 @@ public class VersioningPersonSbiController {
     {
         return new PersonV2(new Name("Bob", "Charlie"));
     }
-    */
 
     @GetMapping(path = "/personsbi", version = "1.0.0")
     public PersonV1 getFirstVersionOfPersonRequestParameter()
@@ -41,4 +40,5 @@ public class VersioningPersonSbiController {
     {
         return new PersonV2(new Name("Bob", "Charlie"));
     }
+    */
 }
