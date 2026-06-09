@@ -54,6 +54,14 @@ public class User {
     @JsonProperty("birth_date")
     private LocalDate birthDate;
 
+    /*
+    JPA requires at least one default constructor for our entities, so we can define it empty by the moment even if we
+    never use it.
+    */
+    protected User() {
+
+    }
+
     public User(int id, String name, LocalDate birthDate) {
         this.id = id;
         this.name = name;
