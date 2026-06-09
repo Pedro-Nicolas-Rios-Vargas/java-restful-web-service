@@ -1,5 +1,6 @@
 package com.in28minutes.rest.webservices.restful_web_services.exception;
 
+import com.in28minutes.rest.webservices.restful_web_services.user.PostNotFoundException;
 import com.in28minutes.rest.webservices.restful_web_services.user.UserNotFoundException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
@@ -62,7 +63,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
         return a 500 (INTERNAL SERVER ERROR) code which is not ideal, so we declare another function/servlet which
         only handles UserNotFoundExceptions and return the specified status code we want.
     */
-    @ExceptionHandler(UserNotFoundException.class)
+    @ExceptionHandler({UserNotFoundException.class, PostNotFoundException.class})
     public final ResponseEntity<ErrorDetails> handleUserNotFoundException(Exception ex, WebRequest request) throws Exception {
         ErrorDetails errorDetails = new ErrorDetails(LocalDateTime.now(),
                 ex.getMessage(),

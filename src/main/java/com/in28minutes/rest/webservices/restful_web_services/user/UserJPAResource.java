@@ -1,5 +1,6 @@
 package com.in28minutes.rest.webservices.restful_web_services.user;
 
+import com.in28minutes.rest.webservices.restful_web_services.jpa.PostRepository;
 import com.in28minutes.rest.webservices.restful_web_services.jpa.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.hateoas.EntityModel;
@@ -19,11 +20,13 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 public class UserJPAResource {
 
     private UserRepository repository;
+    private PostRepository postRepository;
     private UserDaoService service;
 
-    public UserJPAResource(UserDaoService service, UserRepository repository) {
+    public UserJPAResource(UserDaoService service, UserRepository repository, PostRepository postRepository) {
         this.repository = repository;
         this.service = service;
+        this.postRepository = postRepository;
     }
 
     @GetMapping("/jpa/users")
@@ -49,7 +52,7 @@ public class UserJPAResource {
             As we changed the way findOne function return values, we must be certain about the type of value returned,
             so we check if it is null so we could throw a controlled exception.
         */
-        if (user == null)
+        if (user.isEmpty())
             throw new UserNotFoundException("id: " + id);
 
         EntityModel<User> entityModel = EntityModel.of(user.get());
@@ -137,5 +140,61 @@ public class UserJPAResource {
     @DeleteMapping("/jpa/users/{id}")
     public void deleteUser(@PathVariable int id) {
         repository.deleteById(id);
+    }
+
+    @GetMapping("/jpa/users/{id}/posts")
+    public List<Post> retrievePostsForUser(@PathVariable int id) {
+        Optional<User> user = repository.findById(id);
+
+        /*
+            As we changed the way findOne function return values, we must be certain about the type of value returned,
+            so we check if it is null so we could throw a controlled exception.
+        */
+        if (user.isEmpty())
+            throw new UserNotFoundException("id: " + id);
+
+        return user.get().getPosts();
+    }
+
+    @GetMapping("/jpa/users/{userId}/posts/{postId}")
+    public Post retrievePostsForUser(@PathVariable int userId, @PathVariable int postId) {
+        Optional<User> user = repository.findById(userId);
+
+        /*
+            As we changed the way findOne function return values, we must be certain about the type of value returned,
+            so we check if it is null so we could throw a controlled exception.
+        */
+        if (user.isEmpty())
+            throw new UserNotFoundException("id: " + userId);
+
+        Optional<Post> post = postRepository.findById(postId);
+        if (post.isEmpty())
+            throw new PostNotFoundException("id: " + postId);
+
+        return post.get();
+    }
+
+    @PostMapping("/jpa/users/{id}/posts")
+    public ResponseEntity<Object> createPostForUser(@PathVariable int id, @RequestBody Post post) {
+        Optional<User> user = repository.findById(id);
+
+        /*
+            As we changed the way findOne function return values, we must be certain about the type of value returned,
+            so we check if it is null so we could throw a controlled exception.
+        */
+        if (user.isEmpty())
+            throw new UserNotFoundException("id: " + id);
+
+        post.setUser(user.get());
+
+        Post savedPost = postRepository.save(post);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(savedPost.getId())
+                .toUri();
+
+        return ResponseEntity.created(location).build();
     }
 }
