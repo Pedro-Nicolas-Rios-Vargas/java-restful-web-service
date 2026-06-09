@@ -1,13 +1,16 @@
 package com.in28minutes.rest.webservices.restful_web_services.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /*
     To define a specific class as a blueprint for a table, we must add the @Entity annotation to it.
@@ -54,6 +57,24 @@ public class User {
     @JsonProperty("birth_date")
     private LocalDate birthDate;
 
+    /*
+        We use the JPA's annotation @OneToMany to define the relationship in the database of our object with another
+        table/object, so with it we specify to Spring that one User may retrieve or be related to many Post, so Spring
+        if needed, will create a user with all/or some posts retrieved by the DB.
+
+        One parameter that is not necesary to define but recommended is the mappedBy parameter for @OneToMany annotation,
+        with it, we tell Spring which is the mirrored object in the Many objects where a relationship will be linked, in
+        our case, the mirrored object will be 'user'.
+
+        This mirrored object is just a reference to the actual object which the many objects will access to consult data
+        of it.
+
+        Also, we don't want the posts to be part of our JSON Responses every time we call the user(s) so we implement the
+        @JsonIgnore annotation
+    */
+    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    private List<Post> posts;
     /*
     JPA requires at least one default constructor for our entities, so we can define it empty by the moment even if we
     never use it.
