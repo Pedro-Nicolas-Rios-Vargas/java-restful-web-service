@@ -1,12 +1,34 @@
 package com.in28minutes.rest.webservices.restful_web_services.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
+/*
+    To define a specific class as a blueprint for a table, we must add the @Entity annotation to it.
+
+    NOTE: User is also a special word in databases, so we must change its name for the DB, so we add the parameter
+     'name' to the @Entity annotation
+*/
+@Entity(name = "user_details")
 public class User {
+
+    /*
+        Jakarta provides a JPA annotations to define special values for our attributes that will be linked with the
+        table in the database, for example to link a attribute with an ID we must add the @Id annotation.
+
+        Also, if we let the generation of the database to Spring, we can define some constraints via annotations, for
+        example the use of the @GeneratedValue annotation indicates to the database to define this field in the database
+        as an auto-incrementable so if a value is inserted the database would increment the value of the id, keeping a
+        certain control for this.
+    */
+    @Id
+    @GeneratedValue
     private int id;
 
     /*
